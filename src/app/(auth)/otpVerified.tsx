@@ -15,7 +15,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const COLORS = {
   navy: "#0A2A6C",
@@ -25,6 +25,10 @@ const COLORS = {
   border: "#CBD5E1",
   muted: "#64748B",
   white: "#FFFFFF",
+};
+
+const HERO_IMAGE = {
+  uri: "https://res.cloudinary.com/yozeshlg/image/upload/v1795586093/Dieselify_Smart_Fueling_Highway_Poster.png",
 };
 
 const OTP_LENGTH = 6;
@@ -40,6 +44,7 @@ const capCircle = (width: number, capHeight: number) => {
 
 export default function OtpVerified(): React.JSX.Element {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
 
   const { phone } = useLocalSearchParams<{ phone: string }>();
@@ -48,8 +53,10 @@ export default function OtpVerified(): React.JSX.Element {
   const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(""));
   const [focusedIndex, setFocusedIndex] = useState(0);
   const [seconds, setSeconds] = useState(RESEND_SECONDS);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   const inputs = useRef<Array<TextInputRef | null>>([]);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   const isOtpValid = digits.every((digit) => digit !== "");
 
@@ -57,9 +64,8 @@ export default function OtpVerified(): React.JSX.Element {
   const heroCap = capCircle(width, 44);
   const bottomGreen = capCircle(width, 70);
   const bottomBlue = capCircle(width, 44);
-const HERO_IMAGE = {
-  uri: "https://res.cloudinary.com/yozeshlg/image/upload/v1794483211/Diesel_Life_Fuel_Truck_on_Highway.png",
-};
+
+  // Resend countdown
   useEffect(() => {
     if (seconds <= 0) return;
 
@@ -69,6 +75,28 @@ const HERO_IMAGE = {
 
     return () => clearTimeout(timer);
   }, [seconds]);
+
+  // Track the real keyboard state
+  useEffect(() => {
+    const showEvent =
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent =
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+
+    const showSub = Keyboard.addListener(showEvent, () => {
+      setKeyboardVisible(true);
+      // Scroll so the OTP boxes and the Verify button stay above the keyboard
+      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
+    });
+    const hideSub = Keyboard.addListener(hideEvent, () => {
+      setKeyboardVisible(false);
+    });
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   const focusBox = (index: number): void => {
     setFocusedIndex(index);
@@ -142,52 +170,61 @@ const HERO_IMAGE = {
     focusBox(0);
   };
 
-  const handleChangeNumber = (): void => {
+  // Back to the login page
+  const handleBack = (): void => {
+    Keyboard.dismiss();
+
     if (router.canGoBack()) {
       router.back();
+    } else {
+      router.replace("/(auth)/login" as any);
     }
   };
 
   return (
     <KeyboardAvoidingView
       style={styles.root}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <StatusBar style="dark" />
 
-      <View
-        pointerEvents="none"
-        style={[styles.bottomWave, { width }]}
-      >
-        <View
-          style={{
-            position: "absolute",
-            width: bottomGreen.size,
-            height: bottomGreen.size,
-            borderRadius: bottomGreen.r,
-            backgroundColor: COLORS.green,
-            left: width / 2 - bottomGreen.r - 50,
-            top: 0,
-          }}
-        />
-        <View
-          style={{
-            position: "absolute",
-            width: bottomBlue.size,
-            height: bottomBlue.size,
-            borderRadius: bottomBlue.r,
-            backgroundColor: COLORS.blue,
-            left: width / 2 - bottomBlue.r + 40,
-            top: 30,
-          }}
-        />
-      </View>
+      {/* Bottom wave: hidden while the keyboard is open */}
+      {!keyboardVisible && (
+        <View pointerEvents="none" style={[styles.bottomWave, { width }]}>
+          <View
+            style={{
+              position: "absolute",
+              width: bottomGreen.size,
+              height: bottomGreen.size,
+              borderRadius: bottomGreen.r,
+              backgroundColor: COLORS.green,
+              left: width / 2 - bottomGreen.r - 50,
+              top: 0,
+            }}
+          />
+          <View
+            style={{
+              position: "absolute",
+              width: bottomBlue.size,
+              height: bottomBlue.size,
+              borderRadius: bottomBlue.r,
+              backgroundColor: COLORS.blue,
+              left: width / 2 - bottomBlue.r + 40,
+              top: 30,
+            }}
+          />
+        </View>
+      )}
 
       <ScrollView
+        ref={scrollRef}
         bounces={false}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[
+          styles.scroll,
+          keyboardVisible && styles.scrollKeyboard,
+        ]}
       >
         <View style={[styles.hero, { height: heroHeight }]}>
           <Image
@@ -238,11 +275,7 @@ const HERO_IMAGE = {
             Enter the {OTP_LENGTH} digit OTP sent to
           </Text>
 
-          <Pressable
-            style={styles.phoneRow}
-            onPress={handleChangeNumber}
-            hitSlop={8}
-          >
+          <Pressable style={styles.phoneRow} onPress={handleBack} hitSlop={8}>
             <Text style={styles.phone}>
               {phoneNumber ? `+91 ${phoneNumber}` : "your mobile number"}
             </Text>
@@ -313,11 +346,26 @@ const HERO_IMAGE = {
             <View style={styles.orLine} />
           </View>
 
-          <Pressable onPress={handleChangeNumber} hitSlop={8}>
+          <Pressable onPress={handleBack} hitSlop={8}>
             <Text style={styles.changeText}>Change Mobile Number</Text>
           </Pressable>
         </View>
       </ScrollView>
+
+      {/* Back button: fixed on top, below the status bar */}
+      <Pressable
+        style={[styles.backBtn, { top: insets.top + 8 }]}
+        onPress={handleBack}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel="Go back to login"
+      >
+        <MaterialCommunityIcons
+          name="arrow-left"
+          size={22}
+          color={COLORS.navy}
+        />
+      </Pressable>
     </KeyboardAvoidingView>
   );
 }
@@ -333,10 +381,32 @@ const styles = StyleSheet.create({
     paddingBottom: 130,
   },
 
+  // The wave is hidden while typing, so less bottom space is needed
+  scrollKeyboard: {
+    paddingBottom: 24,
+  },
+
   hero: {
     width: "100%",
     overflow: "hidden",
     backgroundColor: "#BFE3FA",
+  },
+
+  backBtn: {
+    position: "absolute",
+    left: 16,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: COLORS.white,
+    alignItems: "center",
+    justifyContent: "center",
+    elevation: 4,
+    zIndex: 10,
+    shadowColor: "#000",
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
   },
 
   content: {

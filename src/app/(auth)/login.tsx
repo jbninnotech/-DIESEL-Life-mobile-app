@@ -2,8 +2,9 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -43,9 +44,11 @@ const capCircle = (width: number, capHeight: number) => {
 export default function PhoneLogin(): React.JSX.Element {
   const router = useRouter();
   const { width, height } = useWindowDimensions();
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   const [phone, setPhone] = useState("");
   const [focused, setFocused] = useState(false);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   const canSubmit = /^[6-9]\d{9}$/.test(phone);
   const showError = phone.length > 0 && !canSubmit;
@@ -55,6 +58,29 @@ export default function PhoneLogin(): React.JSX.Element {
   const bottomGreen = capCircle(width, 70);
   const bottomBlue = capCircle(width, 44);
 
+  // Track the real keyboard state (works even if the keyboard is closed
+  // with the back button while the input still has focus)
+  useEffect(() => {
+    const showEvent =
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent =
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+
+    const showSub = Keyboard.addListener(showEvent, () => {
+      setKeyboardVisible(true);
+      // Scroll so the field and the Send OTP button stay above the keyboard
+      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
+    });
+    const hideSub = Keyboard.addListener(hideEvent, () => {
+      setKeyboardVisible(false);
+    });
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
   const handlePhoneChange = (value: string): void => {
     setPhone(value.replace(/\D/g, "").slice(0, 10));
   };
@@ -62,6 +88,7 @@ export default function PhoneLogin(): React.JSX.Element {
   const handleSendOtp = (): void => {
     if (!canSubmit) return;
 
+    Keyboard.dismiss();
     router.push({
       pathname: "/otpVerified",
       params: { phone },
@@ -71,40 +98,48 @@ export default function PhoneLogin(): React.JSX.Element {
   return (
     <KeyboardAvoidingView
       style={styles.root}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <StatusBar style="light" />
 
-      <View pointerEvents="none" style={[styles.bottomWave, { width }]}>
-        <View
-          style={{
-            position: "absolute",
-            width: bottomGreen.size,
-            height: bottomGreen.size,
-            borderRadius: bottomGreen.r,
-            backgroundColor: COLORS.green,
-            left: width / 2 - bottomGreen.r - 50,
-            top: 0,
-          }}
-        />
-        <View
-          style={{
-            position: "absolute",
-            width: bottomBlue.size,
-            height: bottomBlue.size,
-            borderRadius: bottomBlue.r,
-            backgroundColor: COLORS.blue,
-            left: width / 2 - bottomBlue.r + 40,
-            top: 30,
-          }}
-        />
-      </View>
+      {/* Bottom wave: hidden while the keyboard is open so it doesn't
+          float above the keyboard */}
+      {!keyboardVisible && (
+        <View pointerEvents="none" style={[styles.bottomWave, { width }]}>
+          <View
+            style={{
+              position: "absolute",
+              width: bottomGreen.size,
+              height: bottomGreen.size,
+              borderRadius: bottomGreen.r,
+              backgroundColor: COLORS.green,
+              left: width / 2 - bottomGreen.r - 50,
+              top: 0,
+            }}
+          />
+          <View
+            style={{
+              position: "absolute",
+              width: bottomBlue.size,
+              height: bottomBlue.size,
+              borderRadius: bottomBlue.r,
+              backgroundColor: COLORS.blue,
+              left: width / 2 - bottomBlue.r + 40,
+              top: 30,
+            }}
+          />
+        </View>
+      )}
 
       <ScrollView
+        ref={scrollRef}
         bounces={false}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[
+          styles.scroll,
+          keyboardVisible && styles.scrollKeyboard,
+        ]}
       >
         <View style={[styles.hero, { height: heroHeight }]}>
           <Image
@@ -237,6 +272,11 @@ const styles = StyleSheet.create({
   scroll: {
     flexGrow: 1,
     paddingBottom: 130,
+  },
+
+  // The wave is hidden while typing, so less bottom space is needed
+  scrollKeyboard: {
+    paddingBottom: 24,
   },
 
   hero: {

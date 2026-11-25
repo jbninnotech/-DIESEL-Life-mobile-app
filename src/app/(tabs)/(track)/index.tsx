@@ -6,6 +6,7 @@ import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  // Image,  // <-- uncomment if you use a map image (see placeholder below)
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -17,7 +18,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { FlowDeliveryOtpCard } from "@/components/tracking/FlowDeliveryOtpCard";
 import { FlowDeliveryPartnerCard } from "@/components/tracking/FlowDeliveryPartnerCard";
-import { FlowLiveTrackingMap } from "@/components/tracking/FlowLiveTrackingMap";
+// TODO: uncomment after adding the Google Maps API key
+// import { FlowLiveTrackingMap } from "@/components/tracking/FlowLiveTrackingMap";
 import { FlowOrderStatusTimeline } from "@/components/tracking/FlowOrderStatusTimeline";
 import { FlowOrderSummaryCard } from "@/components/tracking/FlowOrderSummaryCard";
 import { THEME } from "@/constants/theme";
@@ -149,7 +151,10 @@ export default function TrackOrderScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        {/* 1. Live Delivery Map (45-55% visual prominence) */}
+        {/* 1. Live Delivery Map
+            TODO: after adding the Google Maps API key, delete the placeholder
+            below and uncomment this block (and the import at the top).
+
         <FlowLiveTrackingMap
           driverLocation={order.tracking.driverLocation}
           destinationLocation={order.tracking.destinationLocation}
@@ -159,6 +164,28 @@ export default function TrackOrderScreen() {
           isDemoMode={order.tracking.isDemoMode}
           lastUpdated={order.tracking.lastUpdatedAt}
         />
+        */}
+
+        {/* TEMP: static map placeholder (safe, no native map) */}
+        <View style={styles.mapPlaceholder}>
+          {/* To use your own map image, put it in assets/images/ and replace
+              the icon + text below with:
+              <Image
+                source={require("../../../assets/images/map-placeholder.png")}
+                style={styles.mapImage}
+                resizeMode="cover"
+              />
+              (and uncomment `Image` in the react-native import) */}
+          <MaterialCommunityIcons
+            name="map-marker-path"
+            size={40}
+            color={THEME.colors.primary}
+          />
+          <Text style={styles.mapPlaceholderTitle}>Live map</Text>
+          <Text style={styles.mapPlaceholderText}>
+            Driver location will appear here
+          </Text>
+        </View>
 
         {/* 2. Delivery Partner Information Card */}
         <FlowDeliveryPartnerCard
@@ -251,5 +278,30 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: 16,
     paddingBottom: 40,
+  },
+  mapPlaceholder: {
+    height: 200,
+    borderRadius: 16,
+    backgroundColor: "#E0F2FE",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    marginBottom: 16,
+    overflow: "hidden",
+  },
+  mapImage: {
+    width: "100%",
+    height: "100%",
+  },
+  mapPlaceholderTitle: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: THEME.colors.textPrimary,
+    marginTop: 4,
+  },
+  mapPlaceholderText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: THEME.colors.textSecondary,
   },
 });

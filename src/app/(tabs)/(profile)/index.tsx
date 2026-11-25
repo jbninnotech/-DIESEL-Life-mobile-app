@@ -4,6 +4,7 @@ import {
   Alert,
   Linking,
   ScrollView,
+  StatusBar,
   StyleSheet,
   View,
 } from "react-native";
@@ -119,7 +120,8 @@ export default function ProfileScreen() {
   };
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <View style={[styles.root]}>
+       {/* <StatusBar barStyle="light-content" /> */}
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}

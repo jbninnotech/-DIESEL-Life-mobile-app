@@ -2,22 +2,55 @@ import React from "react";
 import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
 import { THEME } from "../../constants/theme";
 import { UserProfile } from "../../types";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface ProfileHeaderProps {
   user: UserProfile;
   onEditPress: () => void;
+  onBackPress?: () => void; // optional: override the default back behaviour
 }
 
-export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ user, onEditPress }) => {
+export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
+  user,
+  onEditPress,
+  onBackPress,
+}) => {
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+
+  const handleBack = () => {
+    if (onBackPress) {
+      onBackPress();
+      return;
+    }
+    if (router.canGoBack()) router.back();
+    else router.replace("/(tabs)/(home)" as any);
+  };
+
   return (
     <LinearGradient
       colors={[THEME.colors.gradientStart, THEME.colors.gradientEnd]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
-      style={styles.container}
+      style={[styles.container, { paddingTop: insets.top + 8 }]}
     >
+      {/* Back button row */}
+      <View style={styles.navRow}>
+        <TouchableOpacity
+          style={styles.backBtn}
+          activeOpacity={0.7}
+          onPress={handleBack}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
+          <MaterialCommunityIcons name="arrow-left" size={22} color="#FFFFFF" />
+        </TouchableOpacity>
+        <Text style={styles.navTitle}>My Profile</Text>
+      </View>
+
       <View style={styles.topRow}>
         <View style={styles.avatarWrap}>
           {user.avatarUrl ? (
@@ -81,10 +114,28 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ user, onEditPress 
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 20,
-    paddingTop: 16,
     paddingBottom: 22,
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
+  },
+  navRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 14,
+  },
+  backBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  navTitle: {
+    marginLeft: 12,
+    fontSize: 18,
+    fontWeight: "800",
+    color: "#FFFFFF",
   },
   topRow: {
     flexDirection: "row",
