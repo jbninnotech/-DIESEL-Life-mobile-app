@@ -39,7 +39,7 @@ const SLIDES: Slide[] = [
   {
     id: "1",
     image:
-      "https://res.cloudinary.com/yozeshlg/image/upload/v1794498671/Diesel_Life_City_Highway.png",
+      "https://res.cloudinary.com/yozeshlg/image/upload/v1795585351/Dieselify_On-Demand_Fueling_Truck_1.png",
     title: "Diesel Delivered To You",
     description:
       "Order premium diesel from your phone and get it delivered directly to your location.",
@@ -47,7 +47,7 @@ const SLIDES: Slide[] = [
   {
     id: "2",
     image:
-      "https://res.cloudinary.com/yozeshlg/image/upload/v1794498440/Analysis_output_2.png",
+      "https://res.cloudinary.com/yozeshlg/image/upload/v1795585605/Dieselify_Smart_Fueling_Poster_2.png",
     title: "Track Your Tanker Live",
     description:
       "Follow your diesel delivery in real time and know exactly when your tanker arrives.",
@@ -55,7 +55,7 @@ const SLIDES: Slide[] = [
   {
     id: "3",
     image:
-      "https://res.cloudinary.com/yozeshlg/image/upload/v1794498445/Analysis_output_1_1.png",
+      "https://res.cloudinary.com/yozeshlg/image/upload/v1795585494/Dieselify_Smart_Fueling_Delivery.png  ",
     title: "Safe, Fast & Reliable",
     description:
       "Enjoy safe fuel delivery, professional drivers and reliable service at your doorstep.",

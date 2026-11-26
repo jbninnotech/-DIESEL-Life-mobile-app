@@ -1,9 +1,10 @@
 import { Stack } from "expo-router";
 
-export default function _layout() {
+export default function OthersLayout() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen  name="Services" />
+      <Stack.Screen  name="Emergencydiesel" />
+      <Stack.Screen name="Track" />
       
     </Stack>
   );

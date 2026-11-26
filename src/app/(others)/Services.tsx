@@ -1,7 +1,7 @@
-// Put this file at: app/(tabs)/(home)/services.tsx
-
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import {
   Image,
   ScrollView,
@@ -27,34 +27,60 @@ const WHY_ITEMS = [
 export default function ServicesScreen() {
   const insets = useSafeAreaInsets();
 
+  const handleBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace("/(tabs)/(home)" as any);
+  };
+
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => router.back()}
-          style={styles.headerBtn}
-          accessibilityLabel="Go back"
-        >
-          <MaterialCommunityIcons
-            name="arrow-left"
-            size={24}
-            color={THEME.colors.textPrimary}
-          />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Services</Text>
-        <TouchableOpacity style={styles.headerBtn} accessibilityLabel="Search">
-          <MaterialCommunityIcons
-            name="magnify"
-            size={24}
-            color={THEME.colors.textPrimary}
-          />
-        </TouchableOpacity>
-      </View>
+    <View style={styles.root}>
+      {/* White icons and time on the gradient */}
+      <StatusBar style="light" />
+
+      {/* Gradient header (same colours as ProfileHeader) */}
+      <LinearGradient
+        colors={[THEME.colors.gradientStart, THEME.colors.gradientEnd]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[styles.headerGradient, { paddingTop: insets.top + 8 }]}
+      >
+        <View style={styles.header}>
+          <TouchableOpacity
+            onPress={handleBack}
+            style={styles.headerBtn}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+          >
+            <MaterialCommunityIcons
+              name="arrow-left"
+              size={22}
+              color="#FFFFFF"
+            />
+          </TouchableOpacity>
+
+          <Text style={styles.headerTitle} numberOfLines={1}>
+            Services
+          </Text>
+
+          <TouchableOpacity
+            style={styles.headerBtn}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Search"
+          >
+            <MaterialCommunityIcons name="magnify" size={22} color="#FFFFFF" />
+          </TouchableOpacity>
+        </View>
+      </LinearGradient>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 40 }}
+        contentContainerStyle={{
+          paddingHorizontal: 16,
+          paddingTop: 16,
+          paddingBottom: Math.max(insets.bottom, 16) + 24,
+        }}
       >
         {/* Banner */}
         <View style={styles.banner}>
@@ -111,32 +137,37 @@ export default function ServicesScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: THEME.colors.background },
+  headerGradient: {
+    paddingHorizontal: 12,
+    paddingBottom: 16,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+  },
   header: {
+    height: 44,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 12,
-    paddingVertical: 10,
   },
   headerBtn: {
     width: 40,
     height: 40,
+    borderRadius: 20,
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
     alignItems: "center",
     justifyContent: "center",
   },
   headerTitle: {
     flex: 1,
-    marginLeft: 8,
+    marginLeft: 12,
     fontSize: 18,
     fontWeight: "800",
-    color: THEME.colors.textPrimary,
+    color: "#FFFFFF",
   },
   banner: {
     height: 170,
     borderRadius: THEME.radius.lg,
     overflow: "hidden",
     backgroundColor: "#0F172A",
-    marginTop: 4,
     marginBottom: 18,
   },
   bannerImage: { width: "100%", height: "100%" },

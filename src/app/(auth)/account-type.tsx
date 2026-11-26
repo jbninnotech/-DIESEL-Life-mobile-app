@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 
-import PrimaryButton from "../../components/PrimatyButton";
+import PrimaryButton from "@/components/PrimaryButton";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import CustomHeader from "../../components/cammon/Customheader";
+import CustomHeader from "../../components/Customheader";
 
 import {
     ScrollView,

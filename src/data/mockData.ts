@@ -6,7 +6,7 @@ import {
   UserAddress,
   UserProfile,
   WalletTransaction,
-} from "../types/index";
+} from "../types";
 
 export const MOCK_USER: UserProfile = {
   name: "Vikram Malhotra",

@@ -17,8 +17,8 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import ActionModal from "../../../components/cammon/ActionModal";
-import SearchBar from "../../../components/cammon/SearchBar";
+import ActionModal from "../../../components/common/ActionModal";
+import SearchBar from "../../../components/common/SearchBar";
 import { THEME } from "../../../constants/theme";
 import {
   MOCK_BANNERS,
@@ -30,7 +30,7 @@ import {
   CATEGORY_ROUTES,
   PRODUCT_CATEGORIES,
 } from "../../../data/Servicecategories";
-import { Banner, FuelStation, ServiceItem } from "../../../types/index";
+import { Banner, FuelStation, ServiceItem } from "../../../types";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const BANNER_WIDTH = SCREEN_WIDTH - 32;
@@ -129,7 +129,7 @@ export default function HomeScreen() {
 
   const handleTrackPress = () => {
     router.push({
-      pathname: "/(tabs)/(track)",
+      pathname: "/(others)/Track",
       params: { orderId: ACTIVE_DELIVERY.orderId },
     } as any);
   };
@@ -263,7 +263,7 @@ export default function HomeScreen() {
           <Text style={styles.sectionTitle}>Our Services</Text>
 
           <TouchableOpacity
-            onPress={() => router.push("/(others)/Services" as any)}
+            onPress={() => router.push("/(tabs)/(services)" as any)}
           >
             <Text style={styles.seeAllText}>See All</Text>
           </TouchableOpacity>
@@ -448,7 +448,7 @@ export default function HomeScreen() {
           ))}
         </View>
 
-        {/* Why Diesel Life banner */}
+        {/* Recommended Services / Why Diesel Life banner */}
         <View style={styles.whyCard}>
           <LinearGradient
             colors={["#0F172A", "#1E293B"]}

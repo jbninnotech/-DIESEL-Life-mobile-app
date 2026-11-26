@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import {
   Alert,
@@ -18,12 +18,12 @@ import CountryPicker, {
   CountryCode,
 } from "react-native-country-picker-modal";
 
-import CustomField from "../../components/cammon/Customfield";
-import CustomHeader from "../../components/cammon/Customheader";
-import CustomSelect from "../../components/cammon/Customselect";
-import PrimaryButton from "../../components/PrimatyButton";
-import SearchDropdown, { DropdownOption } from "../../components/SearchDropdown";
-import SectionHeader from "../../components/Sectionheader";
+import CustomField from "@/components/Customfield";
+import CustomHeader from "@/components/Customheader";
+import CustomSelect from "@/components/Customselect";
+import PrimaryButton from "@/components/PrimaryButton";
+import SearchDropdown, { DropdownOption } from "@/components/SearchDropdown";
+import SectionHeader from "@/components/Sectionheader";
 
 import indiaData from "@/assets/indiaData.json";
 
@@ -38,6 +38,7 @@ export interface AccountDetailsValues {
   phone: string;
   companyName: string;
   gstNumber: string;
+  
   designation: string;
   businessType: string;
   addressLine: string;
@@ -84,6 +85,10 @@ const PHONE_REGEX = /^\d{7,15}$/;
 const PINCODE_REGEX = /^\d{6}$/;
 const GST_REGEX = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 
+// Height of CustomHeader, used only for the iOS keyboard offset.
+// Adjust if your header is taller or shorter.
+const HEADER_HEIGHT = 64;
+
 const showAlert = (title: string, message: string): void => {
   if (Platform.OS === "web") {
     window.alert(`${title}\n\n${message}`);
@@ -103,6 +108,9 @@ export default function AccountDetailsForm({
 }: AccountDetailsFormProps): React.JSX.Element {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+
+  // Keyboard state
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   // Personal details
   const [name, setName] = useState("");
@@ -133,6 +141,26 @@ export default function AccountDetailsForm({
   const [source] = useState<string | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
+
+  // Track the real keyboard state
+  useEffect(() => {
+    const showEvent =
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent =
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+
+    const showSub = Keyboard.addListener(showEvent, () =>
+      setKeyboardVisible(true)
+    );
+    const hideSub = Keyboard.addListener(hideEvent, () =>
+      setKeyboardVisible(false)
+    );
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   // Options are calculated straight from the JSON data
   const districtOptions: DropdownOption[] = useMemo(
@@ -216,25 +244,11 @@ export default function AccountDetailsForm({
       }
     }
 
-    if (!addressLine.trim()) {
-      invalid.push("Address");
-    }
-
-    if (!state.trim()) {
-      invalid.push("State");
-    }
-
-    if (!district.trim()) {
-      invalid.push("District");
-    }
-
-    if (!city.trim()) {
-      invalid.push("City");
-    }
-
-    if (!PINCODE_REGEX.test(pincode)) {
-      invalid.push("Pincode (6 digits)");
-    }
+    if (addressLine.trim().length === 0) invalid.push("Address");
+    if (city.trim().length === 0) invalid.push("City");
+    if (state.trim().length === 0) invalid.push("State");
+    if (!PINCODE_REGEX.test(pincode)) invalid.push("Pincode (6 digits)");
+    // if (source === null) invalid.push("How did you hear about us?");
 
     return invalid;
   };
@@ -306,12 +320,17 @@ export default function AccountDetailsForm({
 
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? HEADER_HEIGHT : 0}
       >
         <ScrollView
           style={styles.flex}
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[
+            styles.content,
+            keyboardVisible && styles.contentKeyboard,
+          ]}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
           showsVerticalScrollIndicator={false}
         >
           {/* PERSONAL DETAILS */}
@@ -527,7 +546,11 @@ export default function AccountDetailsForm({
         {/* BOTTOM BUTTON */}
 
         <View
-          style={[styles.bottomSection, { paddingBottom: insets.bottom + 16 }]}
+          style={[
+            styles.bottomSection,
+            // The safe-area inset is not needed while the keyboard covers it
+            { paddingBottom: keyboardVisible ? 12 : insets.bottom + 16 },
+          ]}
         >
           <PrimaryButton
             title="Continue"
@@ -556,6 +579,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 15,
     paddingBottom: 25,
+  },
+
+  // Extra room so the last fields can scroll above the keyboard
+  contentKeyboard: {
+    paddingBottom: 60,
   },
 
   phoneContainer: {
